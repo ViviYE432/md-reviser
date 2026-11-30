@@ -1,7 +1,7 @@
 # MD Reviser
 
 <p align="center">
-  <strong>Google Docs-style visual Markdown review &amp; full-context AI revision studio — across 6 AI agent platforms.</strong>
+  <strong>Visual Markdown review &amp; full-context AI revision studio — across 6 AI agent platforms.</strong>
 </p>
 
 <p align="center">

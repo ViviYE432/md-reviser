@@ -1,7 +1,7 @@
 # MD Reviser
 
 <p align="center">
-  <strong>Google Docs 风格的可视化 Markdown 审阅与全文上下文 AI 审改工作台 —— 一次安装，适配 6 大 AI Agent 平台。</strong>
+  <strong>可视化 Markdown 审阅与全文上下文 AI 审改工作台 —— 一次安装，适配 6 大 AI Agent 平台。</strong>
 </p>
 
 <p align="center">
