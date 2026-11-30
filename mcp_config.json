@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "review": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/server/index.mjs"],
+      "env": {
+        "MD_REVISER_DATA_DIR": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

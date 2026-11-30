@@ -1,0 +1,68 @@
+{
+  "name": "md-reviser",
+  "version": "1.0.0",
+  "description": "Cross-platform visual Markdown review & full-context AI revision studio (MCP App + Local Web UI) for Antigravity, Claude Code, Claude Desktop, OpenAI Codex, WorkBuddy, and DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/ViviYE432/md-reviser#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ViviYE432/md-reviser.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ViviYE432/md-reviser/issues"
+  },
+  "keywords": [
+    "markdown",
+    "mcp",
+    "mcp-app",
+    "ai-writing",
+    "academic-writing",
+    "code-review",
+    "claude-code",
+    "antigravity",
+    "codex",
+    "diff"
+  ],
+  "bin": {
+    "md-reviser": "./bin/md-reviser.mjs"
+  },
+  "files": [
+    "bin/",
+    "server/",
+    "adapters/",
+    "skills/",
+    "agents/",
+    "examples/",
+    "plugin.json",
+    "mcp_config.json",
+    ".claude-plugin/",
+    ".mcp.json",
+    "install.sh",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build:ui": "node server/build-ui.mjs",
+    "start": "node server/index.mjs",
+    "web": "node bin/md-reviser.mjs open",
+    "init": "node bin/md-reviser.mjs init",
+    "test": "node --test test/*.test.mjs",
+    "demo:record": "node scripts/record-demo.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "diff": "^8.0.0",
+    "katex": "^0.16.22",
+    "marked": "^15.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.65.1"
+  }
+}

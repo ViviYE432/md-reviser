@@ -1,0 +1,11 @@
+{
+  "name": "md-reviser",
+  "displayName": "MD Reviser",
+  "version": "1.0.0",
+  "description": "Visual Markdown review & full-context AI revision studio: highlight text to add Google Docs-style comments, dispatch a single full-context subagent to analyze all annotations together, and review inline red/green diffs with Accept, Reject, and Follow-up controls.",
+  "suggestedPrompts": [
+    "Open the MD Reviser visual review panel for my Markdown paper",
+    "Use /md-revise to read all pending comments in the review panel and generate full-context proposals",
+    "打开当前论文 Markdown 的可视化审阅面板，我要划词批注"
+  ]
+}

@@ -1,0 +1,201 @@
+const STRINGS = {
+  en: {
+    appTitle: "MD Reviser · Visual Markdown Review",
+    loading: "Loading MD Reviser...",
+    initFailed: "Initialization failed: {msg}",
+    openDocTitle: "Open a Markdown Document",
+    openDocHint: "Enter a local .md file path or pick a document below to start annotating.",
+    openBtn: "Open",
+    recentTitle: "Recently Reviewed",
+    workspaceTitle: "Workspace Markdown Files",
+    noMdFound: "No .md files found in this directory. Enter an absolute path above to open one.",
+    commentCountBadge: "{count} open",
+    switchFile: "← Files",
+    switchFileTitle: "Switch file",
+    refresh: "Refresh",
+    sendToAI: "✨ Send to AI",
+    sendToAICount: "✨ Send to AI ({count})",
+    liveConnected: "Live",
+    liveTitle: "Real-time sync connected",
+    sidebarTitle: "Comments & AI Proposals ({count})",
+    selectHint: "Highlight text on the left to annotate",
+    tabAll: "All ({count})",
+    tabPending: "Pending ({count})",
+    tabProposed: "Proposed ({count})",
+    tabResolved: "Resolved ({count})",
+    newComment: "New Comment",
+    draftPlaceholder: "Describe what to revise, e.g. Clarify the transition and align notation with Section 2...",
+    saveComment: "Save Comment",
+    cancel: "Cancel",
+    locate: "Locate",
+    locateTitle: "Scroll to highlighted text",
+    edit: "Edit",
+    editTitle: "Edit comment",
+    reopen: "Reopen",
+    delete: "Delete",
+    deleteTitle: "Delete comment",
+    saveEdit: "Save Changes",
+    aiFeedback: "AI Feedback",
+    yourFollowup: "Your Follow-up",
+    proposalDiff: "Proposed Revision (Diff)",
+    needsConfirmation: "Needs Confirmation",
+    accept: "✓ Accept",
+    reject: "✕ Reject",
+    followup: "💬 Follow-up",
+    addNote: "💬 Add Note",
+    reRunAI: "Re-run AI",
+    followupPlaceholder: "Add follow-up instructions, e.g. Keep the original formula symbols and make the tone more concise...",
+    saveAndSend: "Save & Send to AI",
+    emptyHint: "No comments yet.<br/>Highlight any text on the left and click <strong>+ Add Comment</strong> to begin.",
+    popAnnotate: "+ Add Comment",
+    statusProposed: "Proposed",
+    statusFollowup: "Follow-up",
+    statusResolved: "Resolved",
+    statusRejected: "Rejected",
+    statusOpen: "Pending",
+    toastNotFoundHighlight: "Could not locate highlight in the current document (text may have changed).",
+    toastOpenFailed: "Failed to open: {msg}",
+    toastListFailed: "Failed to list files: {msg}",
+    toastNoPending: "No pending comments to send.",
+    toastSentMcp: "Sent {count} comment(s) to AI for full-context review...",
+    toastSentWaiter: "Sent {count} comment(s) directly to your waiting AI agent!",
+    toastCopiedPrompt: "Copied review prompt to clipboard — paste into your AI chat to trigger revision.",
+    toastFallbackHint: "Switch to your AI chat and run /md-revise to process pending comments.",
+    toastSendFailed: "Failed to send: {msg}",
+    toastEnterComment: "Please enter a comment.",
+    toastSavedComment: "Comment saved.",
+    toastSaveFailed: "Save failed: {msg}",
+    toastEmptyComment: "Comment cannot be empty.",
+    toastUpdatedComment: "Comment updated.",
+    toastUpdateFailed: "Update failed: {msg}",
+    toastAccepted: "Proposal accepted and written to Markdown file.",
+    toastWriteFailed: "Failed to apply edit: {msg}",
+    toastRejected: "Proposal rejected.",
+    toastOpFailed: "Operation failed: {msg}",
+    toastReopenFailed: "Failed to reopen: {msg}",
+    toastDeleted: "Comment deleted.",
+    toastDeleteFailed: "Delete failed: {msg}",
+    toastEnterFollowup: "Please enter a follow-up message.",
+    toastSubmitFailed: "Submit failed: {msg}",
+    toastSynced: "Synced latest proposals from AI.",
+    promptSingle:
+      "Use the md-revise skill to handle the follow-up on comment {id} in {file}, update the proposal with full-document context, and call submit_proposals to refresh the review panel.",
+    promptBatch:
+      "Use the md-revise skill to read all {count} pending comment(s) in {file}, dispatch the full-context md-reviser subagent to produce unified proposals, and call submit_proposals to fill the review panel.",
+  },
+  zh: {
+    appTitle: "MD Reviser · 可视化文档审阅面板",
+    loading: "正在加载 MD Reviser...",
+    initFailed: "初始化失败: {msg}",
+    openDocTitle: "打开 Markdown 文档",
+    openDocHint: "输入本地 .md 文件路径，或从下方列表直接选择开始划词批注。",
+    openBtn: "打开",
+    recentTitle: "最近审阅",
+    workspaceTitle: "工作区 Markdown 文件",
+    noMdFound: "当前目录下未找到 .md 文件，可在上方输入完整路径打开。",
+    commentCountBadge: "{count} 条批注",
+    switchFile: "← 文件",
+    switchFileTitle: "切换文件",
+    refresh: "刷新",
+    sendToAI: "✨ 发给 AI 审改",
+    sendToAICount: "✨ 发给 AI 审改 ({count})",
+    liveConnected: "实时同步",
+    liveTitle: "已连接本地 SSE 实时同步",
+    sidebarTitle: "批注与 AI 审改 ({count})",
+    selectHint: "选中左侧文字添加批注",
+    tabAll: "全部 ({count})",
+    tabPending: "待处理 ({count})",
+    tabProposed: "待确认 ({count})",
+    tabResolved: "已解决 ({count})",
+    newComment: "新建批注",
+    draftPlaceholder: "输入修改意见，例如：这里逻辑衔接太跳，请结合前文补充过渡并统一符号...",
+    saveComment: "保存批注",
+    cancel: "取消",
+    locate: "定位",
+    locateTitle: "定位到原文高亮",
+    edit: "编辑",
+    editTitle: "编辑批注内容",
+    reopen: "重开",
+    delete: "删除",
+    deleteTitle: "删除批注",
+    saveEdit: "保存修改",
+    aiFeedback: "AI 反馈",
+    yourFollowup: "你的追问",
+    proposalDiff: "修改建议 (Diff)",
+    needsConfirmation: "需确认/待补充",
+    accept: "✓ 接受修改",
+    reject: "✕ 拒绝",
+    followup: "💬 继续追问",
+    addNote: "💬 补充说明",
+    reRunAI: "重新让 AI 修改",
+    followupPlaceholder: "补充你的要求，例如：保留原公式符号，语气更学术凝练一些...",
+    saveAndSend: "保存并发给 AI",
+    emptyHint: "暂无批注。<br/>在左侧正文中划选任意文字，点击「<strong>+ 添加批注</strong>」即可开始。",
+    popAnnotate: "+ 添加批注",
+    statusProposed: "AI 已建议",
+    statusFollowup: "待追问",
+    statusResolved: "已解决",
+    statusRejected: "已拒绝",
+    statusOpen: "待处理",
+    toastNotFoundHighlight: "未在当前正文中找到对应高亮（原文可能已被修改）",
+    toastOpenFailed: "打开失败: {msg}",
+    toastListFailed: "加载文件列表失败: {msg}",
+    toastNoPending: "当前没有待处理的批注",
+    toastSentMcp: "已发送 {count} 条批注给 AI 审改，请稍候回填...",
+    toastSentWaiter: "已直接将 {count} 条批注推送给正在等待的 AI Agent！",
+    toastCopiedPrompt: "已复制审改指令到剪贴板，请在 AI 对话框中粘贴发送",
+    toastFallbackHint: "请切回 AI 对话框输入 /md-revise 触发批注审改",
+    toastSendFailed: "发送失败: {msg}",
+    toastEnterComment: "请输入批注内容",
+    toastSavedComment: "批注已保存",
+    toastSaveFailed: "保存失败: {msg}",
+    toastEmptyComment: "批注内容不能为空",
+    toastUpdatedComment: "批注已更新",
+    toastUpdateFailed: "更新失败: {msg}",
+    toastAccepted: "已接受修改并写入 Markdown 文件",
+    toastWriteFailed: "写入失败: {msg}",
+    toastRejected: "已拒绝该条修改建议",
+    toastOpFailed: "操作失败: {msg}",
+    toastReopenFailed: "重开失败: {msg}",
+    toastDeleted: "批注已删除",
+    toastDeleteFailed: "删除失败: {msg}",
+    toastEnterFollowup: "请输入追问内容",
+    toastSubmitFailed: "提交失败: {msg}",
+    toastSynced: "已自动同步 AI 最新修改建议",
+    promptSingle:
+      "请使用 md-revise 技能，复用之前的 md-reviser 子 Agent 处理 {file} 中批注 {id} 的追问，更新修改提案并调用 submit_proposals 回填到审阅面板。",
+    promptBatch:
+      "请使用 md-revise 技能读取 {file} 中所有待处理（pending）的 {count} 条批注，派发 md-reviser 子 Agent 通读全文并联系上下文生成修改提案与反馈，然后调用 submit_proposals 回填到可视化审阅面板。",
+  },
+};
+
+export function detectLang() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("lang");
+    if (q === "en" || q === "zh") return q;
+    const saved = window.localStorage?.getItem("md-reviser-lang");
+    if (saved === "en" || saved === "zh") return saved;
+  } catch {
+    // ignore storage restrictions in sandboxed iframes
+  }
+  const nav = String(navigator.language || "en").toLowerCase();
+  return nav.startsWith("zh") ? "zh" : "en";
+}
+
+export function saveLang(lang) {
+  try {
+    window.localStorage?.setItem("md-reviser-lang", lang);
+  } catch {
+    // ignore
+  }
+}
+
+export function t(lang, key, vars = {}) {
+  const dict = STRINGS[lang] || STRINGS.en;
+  let str = dict[key] ?? STRINGS.en[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) {
+    str = str.replaceAll(`{${k}}`, String(v));
+  }
+  return str;
+}
