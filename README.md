@@ -32,7 +32,7 @@ Editing long-form Markdown — academic papers, RFCs, technical specs, or blog p
 2. **Messy diffs**: letting an agent rewrite an entire file in one shot makes it hard to audit what changed or cherry-pick individual edits.
 
 **MD Reviser** fixes both:
-- **Google Docs-style Visual Review Panel**: Highlight text directly on rendered Markdown (with KaTeX `$$...$$` / `$...$` math and tables), add margin comments, and click **Send to AI**.
+- **Visual Review Panel**: Highlight text directly on rendered Markdown (with KaTeX `$$...$$` / `$...$` math and tables), add margin comments, and click **Send to AI**.
 - **Single Full-Context Subagent**: One dedicated `md-reviser` subagent reads the **entire document** before drafting unified proposals — catching cross-section notation mismatches (e.g. $\tau_{\text{gate}}$ vs $\lambda$) and refusing to fabricate missing data (`Needs Confirmation`).
 - **Inline Red/Green Diffs**: Review every proposal card with **✓ Accept** (surgically patches your `.md` file), **✕ Reject**, or **💬 Follow-up** for multi-turn refinement.
 - **Clean Sidecar Storage**: Comments, threads, and proposals live in `<docDir>/.md-reviews/<filename>.review.json`, keeping your Markdown files 100% clean.
