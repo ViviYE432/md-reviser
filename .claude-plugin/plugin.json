@@ -1,6 +1,6 @@
 {
   "name": "md-reviser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Visual Markdown review & full-context AI revision studio (MCP App + Local Web UI with SSE live sync, inline red/green diffs, and clean sidecar storage).",
   "author": {
     "name": "MD Reviser Contributors"

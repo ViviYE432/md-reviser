@@ -2,6 +2,13 @@
 
 All notable changes to **MD Reviser** will be documented in this file.
 
+## [1.0.1] - 2026-12-01
+
+### Fixed
+- **Cross-process "Send to AI" discovery**: Clicking **Send to AI** now persists a lightweight `pending-trigger.json` record and `get_review_comments` accepts an optional `filePath`, so typing bare `/md-revise` in WorkBuddy or any other AI host immediately finds the most recently triggered document — even across separate CLI/MCP processes.
+- **Reliable clipboard fallback & copy modal**: Fixed `navigator.clipboard.writeText()` failing after async `fetch` in embedded webviews (e.g. WorkBuddy) by properly falling through to `document.execCommand("copy")` and presenting a one-click Copy Prompt modal whenever programmatic clipboard access is restricted.
+- **Cross-process MCP waiter polling**: `wait_for_review_submission` now also detects triggers written by a standalone `md-reviser open` process.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

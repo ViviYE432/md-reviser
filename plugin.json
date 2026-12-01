@@ -1,7 +1,7 @@
 {
   "name": "md-reviser",
   "displayName": "MD Reviser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Visual Markdown review & full-context AI revision studio: highlight text to add margin comments, dispatch a single full-context subagent to analyze all annotations together, and review inline red/green diffs with Accept, Reject, and Follow-up controls.",
   "suggestedPrompts": [
     "Open the MD Reviser visual review panel for my Markdown paper",

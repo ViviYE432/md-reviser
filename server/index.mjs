@@ -23,7 +23,7 @@ import {
 import { ensureSharedWebServer, openInBrowser } from "./web-server.mjs";
 
 const server = new Server(
-  { name: "md-reviser", version: "1.0.0" },
+  { name: "md-reviser", version: "1.0.1" },
   { capabilities: { tools: {}, resources: {}, logging: {} } }
 );
 
@@ -108,14 +108,14 @@ const TOOLS = [
     name: "get_review_comments",
     title: "Get Review Comments",
     description:
-      "Read review comments and follow-up threads from a Markdown file's .md-reviews sidecar JSON.",
+      "Read review comments and follow-up threads from a Markdown file's .md-reviews sidecar JSON. If filePath is omitted, automatically resolves the document most recently triggered via 'Send to AI' (or most recently reviewed).",
     inputSchema: {
       type: "object",
-      required: ["filePath"],
       properties: {
         filePath: {
           type: "string",
-          description: "Absolute path to the Markdown (.md) file.",
+          description:
+            "Optional absolute path to the Markdown (.md) file. Omit when the user invokes /md-revise without specifying a path.",
         },
         status: {
           type: "string",

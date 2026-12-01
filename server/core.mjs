@@ -13,6 +13,7 @@ export const APP_HTML_PATH =
 export const DATA_DIR =
   process.env.MD_REVISER_DATA_DIR || path.join(os.homedir(), ".md-reviser", "data");
 const RECENT_FILE = path.join(DATA_DIR, "recent-files.json");
+const PENDING_TRIGGER_FILE = path.join(DATA_DIR, "pending-trigger.json");
 
 export const reviewEvents = new EventEmitter();
 reviewEvents.setMaxListeners(50);
@@ -66,6 +67,61 @@ export function recordRecentFile(docPath) {
   } catch {
     // Non-fatal
   }
+}
+
+export function loadPendingTrigger() {
+  try {
+    if (!fs.existsSync(PENDING_TRIGGER_FILE)) return null;
+    const parsed = JSON.parse(fs.readFileSync(PENDING_TRIGGER_FILE, "utf8"));
+    if (parsed && typeof parsed.filePath === "string" && fs.existsSync(parsed.filePath)) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingTrigger(payload) {
+  try {
+    ensureDir(DATA_DIR);
+    const tmp = `${PENDING_TRIGGER_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), "utf8");
+    fs.renameSync(tmp, PENDING_TRIGGER_FILE);
+  } catch {
+    // Non-fatal
+  }
+}
+
+export function clearPendingTrigger(docPath = "") {
+  try {
+    if (!fs.existsSync(PENDING_TRIGGER_FILE)) return;
+    if (docPath) {
+      const existing = loadPendingTrigger();
+      if (existing && existing.filePath !== docPath) return;
+    }
+    fs.unlinkSync(PENDING_TRIGGER_FILE);
+  } catch {
+    // Non-fatal
+  }
+}
+
+export function resolveTargetDocPath(filePath = "") {
+  const raw = String(filePath || "").trim();
+  if (raw) {
+    return { docPath: resolveDocPath(raw), resolvedFrom: "explicit", trigger: null };
+  }
+  const trigger = loadPendingTrigger();
+  if (trigger?.filePath) {
+    return { docPath: resolveDocPath(trigger.filePath), resolvedFrom: "pending_trigger", trigger };
+  }
+  const recent = loadRecentFiles();
+  if (recent.length > 0) {
+    return { docPath: resolveDocPath(recent[0]), resolvedFrom: "recent", trigger: null };
+  }
+  throw new Error(
+    "No filePath provided and no recently reviewed Markdown document found. Please specify a filePath or click 'Send to AI' in the review panel first."
+  );
 }
 
 export function loadReview(docPath) {
@@ -241,20 +297,49 @@ export function hasActiveWaiter(filePath = "") {
 
 export function waitForReviewSubmission({ filePath = "", timeoutMs = 300000 } = {}) {
   const target = filePath ? resolveDocPath(filePath) : "";
+  const startedAt = Date.now();
+
   return new Promise((resolve) => {
+    const cleanup = () => {
+      clearTimeout(timer);
+      clearInterval(pollTimer);
+      activeWaiters.delete(waiter);
+    };
+
     const waiter = {
       filePath: target,
       resolve: (payload) => {
-        clearTimeout(timer);
-        activeWaiters.delete(waiter);
+        cleanup();
         resolve({ timedOut: false, ...payload });
       },
     };
 
     const timer = setTimeout(() => {
-      activeWaiters.delete(waiter);
+      cleanup();
       resolve({ timedOut: true, filePath: target });
     }, timeoutMs);
+
+    // Cross-process poll: detect triggers written by standalone `md-reviser open`
+    const pollTimer = setInterval(() => {
+      const trig = loadPendingTrigger();
+      if (!trig || !trig.submittedAt) return;
+      const trigMs = Date.parse(trig.submittedAt);
+      if (Number.isNaN(trigMs) || trigMs < startedAt) return;
+      if (target && trig.filePath !== target) return;
+      try {
+        const review = loadReview(trig.filePath);
+        const pending = review.comments.filter((c) =>
+          trig.commentId ? c.id === trig.commentId : c.status === "open" || c.status === "followup"
+        );
+        waiter.resolve({
+          ...trig,
+          pendingCount: pending.length,
+          comments: pending,
+        });
+      } catch {
+        // ignore transient read error
+      }
+    }, 800);
 
     activeWaiters.add(waiter);
   });
@@ -267,14 +352,24 @@ export function triggerReviewSubmission({ filePath, commentId = null, promptText
     commentId ? c.id === commentId : c.status === "open" || c.status === "followup"
   );
 
+  const submittedAt = new Date().toISOString();
   const payload = {
     filePath: docPath,
     commentId: commentId || null,
     promptText,
     pendingCount: pending.length,
     comments: pending,
-    submittedAt: new Date().toISOString(),
+    submittedAt,
   };
+
+  // Persist lightweight cross-process trigger so bare `/md-revise` or another MCP process can discover it
+  savePendingTrigger({
+    filePath: docPath,
+    commentId: commentId || null,
+    pendingCount: pending.length,
+    submittedAt,
+  });
+  recordRecentFile(docPath);
 
   let deliveredCount = 0;
   for (const w of [...activeWaiters]) {
@@ -302,7 +397,7 @@ export function jsonResult(textSummary, structuredContent) {
 export function executeCoreTool(name, args = {}) {
   switch (name) {
     case "get_review_comments": {
-      const docPath = resolveDocPath(args.filePath);
+      const { docPath, resolvedFrom, trigger } = resolveTargetDocPath(args.filePath);
       const review = loadReview(docPath);
       const filter = args.status || "all";
       const filtered = review.comments.filter((c) => {
@@ -314,6 +409,8 @@ export function executeCoreTool(name, args = {}) {
         JSON.stringify(
           {
             filePath: docPath,
+            resolvedFrom,
+            triggeredCommentId: trigger?.commentId || null,
             reviewPath: getReviewPath(docPath),
             total: review.comments.length,
             matched: filtered.length,
@@ -322,7 +419,12 @@ export function executeCoreTool(name, args = {}) {
           null,
           2
         ),
-        { filePath: docPath, comments: filtered }
+        {
+          filePath: docPath,
+          resolvedFrom,
+          triggeredCommentId: trigger?.commentId || null,
+          comments: filtered,
+        }
       );
     }
 
@@ -361,6 +463,7 @@ export function executeCoreTool(name, args = {}) {
 
       saveReview(docPath, review, "submit_proposals");
       recordRecentFile(docPath);
+      clearPendingTrigger(docPath);
       return jsonResult(
         `Submitted ${updatedIds.length} proposal(s) for ${path.basename(docPath)}.` +
           (missingIds.length ? ` Missing comment IDs: ${missingIds.join(", ")}.` : ""),

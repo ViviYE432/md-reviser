@@ -72,7 +72,12 @@ Use this channel when:
      you immediately; otherwise tell the user they can click **"Send to AI"**
      (which copies a ready-to-paste trigger prompt) and paste it here.
 2. **Processing pending comments**:
-   - Read pending comments via `get_review_comments` (`filePath`, `status: "pending"`).
+   - Read pending comments via `get_review_comments` (`status: "pending"`).
+     - If the user provided a file path, pass `filePath`.
+     - If the user simply typed `/md-revise` (or "修改") **without a file path**,
+       omit `filePath` — `get_review_comments` automatically resolves the
+       document most recently triggered via **"Send to AI"** (or most recently
+       reviewed) and returns its `filePath` and pending comments.
    - Dispatch the `md-reviser` subagent (or resume it if already active for this
      file) with:
      - The absolute `filePath` of the `.md` document

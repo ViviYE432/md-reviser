@@ -1,6 +1,6 @@
 {
   "name": "md-reviser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cross-platform visual Markdown review & full-context AI revision studio (MCP App + Local Web UI) for Antigravity, Claude Code, Claude Desktop, OpenAI Codex, WorkBuddy, and DeepSeek Harness.",
   "type": "module",
   "license": "MIT",

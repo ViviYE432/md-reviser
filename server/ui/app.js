@@ -35,6 +35,8 @@ const state = {
   busy: false,
   toastTimer: null,
   toastText: "",
+  copyModalPrompt: "",
+  copyModalCopied: false,
   canMessage: false,
   scrollMemory: {},
 };
@@ -561,18 +563,83 @@ async function openPicker(dirPath) {
 
 async function copyToClipboard(text) {
   if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return true;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback (e.g. lost user gesture or webview policy)
+    }
   }
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  const ok = document.execCommand("copy");
-  ta.remove();
-  return ok;
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+function openCopyModal(promptText) {
+  state.copyModalPrompt = promptText;
+  state.copyModalCopied = false;
+  renderCopyModal();
+}
+
+function closeCopyModal() {
+  state.copyModalPrompt = "";
+  state.copyModalCopied = false;
+  renderCopyModal();
+}
+
+function renderCopyModal() {
+  let overlay = document.getElementById("md-copy-modal");
+  if (!state.copyModalPrompt) {
+    if (overlay) overlay.remove();
+    return;
+  }
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "md-copy-modal";
+    overlay.className = "modal-backdrop";
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = `
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-title">${escapeHtml(tr("copyModalTitle"))}</div>
+      <div class="modal-hint">${escapeHtml(tr("copyModalHint"))}</div>
+      <textarea id="modal-prompt-text" rows="4" readonly>${escapeHtml(state.copyModalPrompt)}</textarea>
+      <div class="card-actions" style="justify-content:flex-end;">
+        <button id="btn-modal-close" class="btn btn-sm">${escapeHtml(tr("closeBtn"))}</button>
+        <button id="btn-modal-copy" class="btn btn-primary btn-sm">${escapeHtml(state.copyModalCopied ? tr("copiedBtn") : tr("copyBtn"))}</button>
+      </div>
+    </div>
+  `;
+  overlay.querySelector("#btn-modal-close")?.addEventListener("click", closeCopyModal);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closeCopyModal();
+  });
+  overlay.querySelector("#btn-modal-copy")?.addEventListener("click", async () => {
+    const ok = await copyToClipboard(state.copyModalPrompt);
+    if (ok) {
+      state.copyModalCopied = true;
+      renderCopyModal();
+      showToast(tr("toastCopiedPrompt"));
+    } else {
+      const ta = overlay.querySelector("#modal-prompt-text");
+      ta?.focus();
+      ta?.select();
+    }
+  });
 }
 
 async function sendPendingToAI(specificCommentId = null) {
@@ -606,24 +673,27 @@ async function sendPendingToAI(specificCommentId = null) {
         showToast(tr("toastSentWaiter", { count: pending.length }));
         return;
       }
-      try {
-        await copyToClipboard(promptText);
+      const copied = await copyToClipboard(promptText);
+      if (copied) {
         showToast(tr("toastCopiedPrompt"));
-      } catch {
+      } else {
         showToast(tr("toastFallbackHint"));
+        openCopyModal(promptText);
       }
     } catch (err) {
       showToast(tr("toastSendFailed", { msg: err.message }));
+      openCopyModal(promptText);
     }
     return;
   }
 
   if (!state.canMessage) {
-    try {
-      await copyToClipboard(promptText);
+    const copied = await copyToClipboard(promptText);
+    if (copied) {
       showToast(tr("toastCopiedPrompt"));
-    } catch {
+    } else {
       showToast(tr("toastFallbackHint"));
+      openCopyModal(promptText);
     }
     return;
   }

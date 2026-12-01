@@ -108,6 +108,12 @@ test("hybrid waiter: delivers directly when waiting, falls back when idle", asyn
     const resolved = await waitPromise;
     assert.equal(resolved.timedOut, false);
     assert.equal(resolved.pendingCount, 1);
+
+    // 3. Bare get_review_comments (no filePath) resolves from pending-trigger.json
+    const autoComments = executeCoreTool("get_review_comments", { status: "pending" });
+    assert.equal(autoComments.structuredContent.filePath, docPath);
+    assert.equal(autoComments.structuredContent.resolvedFrom, "pending_trigger");
+    assert.equal(autoComments.structuredContent.comments.length, 1);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
